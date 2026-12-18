@@ -1,0 +1,30 @@
+# 运行 + 开发验收依赖的精确版本：从 .venv/bin/pip freeze 按依赖闭包筛选。
+# 包含直接运行依赖（av/aiohttp/brotli/numpy/pillow/requests/certifi）、
+# 开发验收工具（pytest/coverage/ruff）及它们的传递依赖。
+# 已排除无关 ASR/实验/备用工具包（faster-whisper、ctranslate2、openai-whisper、
+# torch、transformers、ffmpeg-python、vulture 等）与 -e 安装的本地包。
+# 生成环境：Python 3.14.11 / macOS arm64；安装：.venv/bin/python -m pip install -r requirements.lock
+aiohappyeyeballs==2.7.1
+aiohttp==3.14.5
+aiosignal==1.4.0
+attrs==26.1.0
+av==19.0.2
+brotli==1.2.1
+certifi==2026.11.20
+charset-normalizer==3.4.7
+coverage==7.18.0
+frozenlist==1.8.0
+idna==3.13
+iniconfig==2.3.0
+multidict==7.2.1
+numpy==2.4.4
+packaging==26.2
+pillow==13.0.0
+pluggy==1.6.0
+propcache==0.5.4
+pygments==2.20.0
+pytest==9.0.3
+requests==2.33.1
+ruff==0.17.6
+urllib3==2.6.3
+yarl==1.25.1

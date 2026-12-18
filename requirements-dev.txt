@@ -1,0 +1,5 @@
+# 开发/验收依赖；精确版本见 requirements.lock。
+-r requirements.txt
+pytest>=9.0
+coverage>=7.18
+ruff==0.17.6

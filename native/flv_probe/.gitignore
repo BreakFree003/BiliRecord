@@ -1,0 +1,7 @@
+*.o
+remux_test
+decode_probe
+zc_flv
+zc_pipe
+zc_live
+zc_pipe_tsan

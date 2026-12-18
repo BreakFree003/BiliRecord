@@ -1,0 +1,8 @@
+# 直接运行依赖；精确可复现版本见 requirements.lock。
+av>=19.0.2        # 拉流、demux、封装
+aiohttp>=3.9      # 弹幕 WebSocket
+brotli            # 弹幕消息解压
+numpy             # 字模与画面补丁
+pillow            # 字模与封面渲染
+requests          # 房间状态与投稿接口
+certifi           # HTTPS 根证书（requests 依赖，显式列出）

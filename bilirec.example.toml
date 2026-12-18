@@ -1,0 +1,29 @@
+# 复制成 bilirec.toml，按本机路径修改；命令行参数可以覆盖这里的值。
+record_dir = "./recordings"
+# cookies = "./cookies.txt"
+# sessdata = ""
+
+# 输出画布固定为 1080p30：源换分辨率/帧率时缩放后继续写同一个文件。
+output_width = 1920
+output_height = 1080
+output_fps = 30
+# 留空 = 按输出画布推算（1080p30 约 1200k）；要更接近原画可写 "2500k" 等。
+video_bitrate = ""
+# 同屏滚动弹幕条数上限：0=不按条数限流（按轨道容量尽量显示，内部 200 条兜底）；
+# 正整数=额外限制同屏滚动弹幕条数。
+max_danmaku = 0
+disk_min_gb = 2
+preview = false
+
+# 封口后在本进程里跑完整后处理：转录 → 分析 → 封面 → 投稿 → 发布 → 清理归档。
+# 打开前先配置后处理（默认 ~/.config/bilirec/post.conf，可用 post_config 覆盖）。
+post_enabled = false
+# post_config = ""
+
+[[rooms]]
+room_id = "10001"
+remark = "主播A"
+
+[[rooms]]
+room_id = "10002"
+remark = "主播B"

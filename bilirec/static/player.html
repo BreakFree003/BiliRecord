@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BiliRecord 直播</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #111; color: #ddd;
+    font: 14px/1.5 -apple-system, "PingFang SC", "Hiragino Sans GB", sans-serif; }
+  #wrap { position: relative; height: 100%; display: flex; flex-direction: column; }
+  header { padding: 10px 14px; color: #888; display: flex; gap: 12px; }
+  #room { color: #ddd; }
+  #stage { flex: 1; background: #000; display: flex; align-items: center; justify-content: center; }
+  video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  #start { position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px; background: rgba(0,0,0,.55); }
+  #start button { font: 16px/1 inherit; padding: 12px 26px; border: 0; border-radius: 24px;
+    background: #00aeec; color: #fff; cursor: pointer; }
+  #start p { color: #aaa; margin: 0; }
+  #msg { position: absolute; left: 14px; bottom: 12px; color: #888; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <header><span>B站直播</span><span id="room">__ROOM__</span><span id="state">未开始</span><span id="stat"></span></header>
+  <div id="stage">
+    <video id="v" controls playsinline></video>
+    <div id="start">
+      <button id="go">开始播放</button>
+      <p>FLV 直播流，延迟约 2 到 3 秒</p>
+    </div>
+  </div>
+  <div id="msg"></div>
+</div>
+<script src="/flv.min.js"></script>
+<script>
+  (function () {
+    var room = "__ROOM__";
+    var url = "/live/" + room + ".flv";
+    var video = document.getElementById("v");
+    var go = document.getElementById("go");
+    var start = document.getElementById("start");
+    var state = document.getElementById("state");
+    var msg = document.getElementById("msg");
+    var player = null;
+    var stat = document.getElementById("stat");
+    setInterval(function () {
+      if (!video.getVideoPlaybackQuality) return;
+      var s = video.getVideoPlaybackQuality();
+      var fps = s.totalVideoFrames / Math.max(video.currentTime, 0.1);
+      stat.textContent = "渲染 " + fps.toFixed(1) + " fps，丢 " + s.droppedVideoFrames + " 帧";
+    }, 1000);
+
+    if (!flvjs.isSupported()) {
+      state.textContent = "浏览器不支持 MSE";
+      msg.textContent = "换 Chrome / Edge 试试";
+      return;
+    }
+
+    var retries = 0;
+
+    function teardown() {
+      if (player) {
+        try { player.pause(); player.unload(); player.detachMediaElement(); player.destroy(); } catch (e) {}
+        player = null;
+      }
+    }
+
+    function reconnect(reason) {
+      teardown();
+      retries += 1;
+      // 房间没开播时会长时间连不上，一直重试，间隔从 3 秒慢慢放到 10 秒
+      var delay = Math.min(3000 + retries * 500, 10000);
+      state.textContent = "重连中（第 " + retries + " 次）";
+      msg.textContent = reason || "";
+      setTimeout(function () { startPlay(); }, delay);
+    }
+
+    function startPlay() {
+      player = flvjs.createPlayer(
+        { type: "flv", url: url, isLive: true },
+        { enableWorker: false, enableStashBuffer: false, lazyLoad: false,
+          liveBufferLatencyChasing: true }
+      );
+      player.on(flvjs.Events.ERROR, function (type, detail) {
+        reconnect(type + " " + detail);
+      });
+      player.on(flvjs.Events.LOADING_COMPLETE, function () {
+        reconnect("上游结束");
+      });
+      player.on(flvjs.Events.STATISTICS_INFO, function (info) {
+        state.textContent = "直播中 " + Math.round(info.speed || 0) + " KB/s";
+        msg.textContent = "";
+      });
+      player.attachMediaElement(video);
+      player.load();
+      player.play().catch(function (e) {
+        msg.textContent = "播放被拒绝：" + e.message;
+      });
+    }
+
+    go.addEventListener("click", function () {
+      start.style.display = "none";
+      retries = 0;
+      startPlay();
+    });
+  })();
+</script>
+</body>
+</html>

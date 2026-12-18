@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+  "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- LaunchAgent 模板：把 /Users/you 与本项目路径改成你的实际路径后再安装。 -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.bilirec</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/Users/you/Documents/BiliRecord/.venv/bin/python</string>
+    <string>-u</string>
+    <string>-m</string>
+    <string>bilirec</string>
+    <string>--config</string>
+    <string>/Users/you/.config/bilirec/bilirec.toml</string>
+  </array>
+  <key>WorkingDirectory</key>
+  <string>/Users/you/Documents/BiliRecord</string>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/Users/you/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>KeepAlive</key>
+  <true/>
+  <key>RunAtLoad</key>
+  <true/>
+  <!-- 配置错/重复实例时不要 10 秒一次地疯狂重拉；退出码 1（已有实例）也会按这个间隔重试 -->
+  <key>ThrottleInterval</key>
+  <integer>30</integer>
+  <key>ExitTimeOut</key>
+  <integer>30</integer>
+  <!-- 077：日志与录播产物只有当前用户可读写 -->
+  <key>Umask</key>
+  <integer>63</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/you/Library/Logs/bilirec-record.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/you/Library/Logs/bilirec-record.err.log</string>
+</dict>
+</plist>
